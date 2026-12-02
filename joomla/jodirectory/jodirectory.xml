@@ -2,12 +2,12 @@
 <extension version="1.0" type="plugin" group="content" method="upgrade">
 	<name>Content - JO's Gallery Directory</name>
 	<author>Jean-Luc TRYOEN</author>
-	<creationDate>August 14, 2026</creationDate>
+	<creationDate>November 13, 2026</creationDate>
 	<copyright>Copyright (C) 2021 Jean-Luc TRYOEN. All rights reserved.</copyright>
 	<license>http://www.gnu.org/licenses/gpl-3.0.html GNU/GPL</license>
 	<authorEmail>jltryoen@orange.fr</authorEmail>
 	<authorUrl>www.jltryoen.fr</authorUrl>
-	<version>3.0.8</version>
+	<version>3.0.9</version>
 	<description>JDirectory plugin, use it with {jdirectory directory=dir}</description>
 	<namespace path="src">JLTRY\Plugin\Content\JODirectory</namespace>						 
 	<files>

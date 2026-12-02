@@ -1,4 +1,4 @@
-VERSION = "3.0.8"
+VERSION = "3.0.9"
 VERSION2 = $(shell echo $(VERSION)|sed 's/ /-/g')
 PACKAGE = pkg_jogallery
 ZIPFILE = $(PACKAGE)-$(VERSION2).zip
@@ -8,19 +8,18 @@ mkfile_path := $(abspath $(lastword $(MAKEFILE_LIST)))
 mkfile_dir := $(dir $(mkfile_path))
 
 
-all: parts $(ZIPFILE) fixsha
+all: $(ZIPS) $(ZIPFILE) fixsha
 
-INSTALLS = com_jogallery jogallery jodirectory lib_jltry jogalleryineditor_plugin
+INSTALLS = com_jogallery jogallery jodirectory jogalleryineditor_plugin
 
-EXTRAS = 
+EXTRAS =  lib_jltry 
 
 NAMES = $(INSTALLS) $(EXTRAS)
 
-ZIPS = $(NAMES:=.zip)
+ZIPS = $(INSTALLS:=.zip) $(EXTRAS:=.zip)
 
 ZIPIGNORES = -x "*.git*" -x "*/test/*"
 
-parts: $(ZIPS)
 
 %.zip:
 	@echo "-------------------------------------------------------"
@@ -31,7 +30,7 @@ parts: $(ZIPS)
 $(ZIPFILE): $(ZIPS)
 	@echo "-------------------------------------------------------"
 	@echo "Creating extension zip file: $(ZIPFILE)"
-	@mv $(INSTALLS:=.zip) $(PACKAGE)/packages/
+	@mv -v $(ZIPS) $(PACKAGE)/packages/
 	@(cd $(PACKAGE); zip -r ../$@ * $(ZIPIGNORES))
 	@echo "-------------------------------------------------------"
 	@echo "Finished creating package $(ZIPFILE)."
@@ -40,11 +39,11 @@ $(ZIPFILE): $(ZIPS)
 
 fixversions:
 	@echo "Updating all install xml files to version $(VERSION)"
-	@find . \( -name '*.xml' ! -name 'default.xml' ! -name 'metadata.xml' ! -name 'config.xml' \) -exec  ./fixvd.sh {} $(VERSION) \;
+	@find $(INSTALLS) $(PACKAGE) \( -name '*.xml' ! -name 'default.xml' ! -name 'metadata.xml' ! -name 'config.xml' \) -exec  ./fixvd.sh {} $(VERSION) \;
 
 revertversions:
 	@echo "Reverting all install xml files"
-	@find . \( -name '*.xml' ! -name 'default.xml' ! -name 'metadata.xml' ! -name 'config.xml' \) -exec git checkout {} \;
+	@find $(INSTALLS) $(PACKAGE) \( -name '*.xml' ! -name 'default.xml' ! -name 'metadata.xml' ! -name 'config.xml' \) -exec git checkout {} \;
 
 fixsha:
 	@echo "Updating update xml files with checksums"
