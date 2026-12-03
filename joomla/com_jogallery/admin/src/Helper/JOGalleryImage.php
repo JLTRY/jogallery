@@ -146,13 +146,20 @@ class JOGalleryImage
         $fp = fopen($file, 'w');
         if ($fp) {
             if (count($results)) {
-                fputcsv($fp, array_keys(get_object_vars((object)$results[0])), ";");
+                fputcsv($fp, array_keys(get_object_vars((object)$results[0])), ";" , '"', "", "\n");
             }
             foreach ($results as $fields) {
-                $vars = get_object_vars((object)$fields);
-                fputcsv($fp, array_map(function($value) {
-                                        return $value === false ? '0' : $value;
-                                        }, get_object_vars((object)$fields)), ";");
+                fputcsv(
+                    $fp,
+                    array_map(
+                        fn($value) => $value === false ? '0' : $value,
+                        get_object_vars((object) $fields)
+                    ),
+                    ";",
+                    '"',
+                    "",
+                    "\n"
+                );
             }
             fflush($fp);
             fclose($fp);
@@ -166,9 +173,8 @@ class JOGalleryImage
         $results = array();
         $fp = fopen($file, 'r');
         if ($fp) {
-            $header =  fgetcsv($fp, 1024, ";");
-            while (!feof($fp)) {
-                $array = fgetcsv($fp, 1024, ";");
+            $header = fgetcsv($fp, null, ";", '"', "");
+            while (($array = fgetcsv($fp, null, ";", '"', "")) !== false) {
                 if (is_array($array)) {
                     $obj = new \stdClass();
                     foreach ($header as $field) {

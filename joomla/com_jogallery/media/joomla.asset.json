@@ -105,7 +105,6 @@
             "type": "script",
             "uri": "com_jogallery/jthumbs.js",
             "dependencies": [
-                "chosen",
                 "com_jogallery.jselectdirs",
                 "com_jogallery.jimages",
                 "com_jogallery.tabselectimages"
@@ -128,7 +127,6 @@
             "type": "script",
             "uri": "com_jogallery/jcomments.js",
             "dependencies": [
-                "chosen",
                 "com_jogallery.jselectdirs",
                 "com_jogallery.jimages",
                 "com_jogallery.tabselectimages"
