@@ -61,6 +61,13 @@
 				rows="1"
 				label="quality of thumb image" 
 				size="3" />	
+		<field name="auto_thumb"
+				type="radio"
+				default="0"
+				label="Automatically generate missing thumbnails">
+			<option value="0">JNO</option>
+			<option value="1">JYES</option>
+		</field>
 	</fieldset>
 	<fieldset
 		name="permissions"

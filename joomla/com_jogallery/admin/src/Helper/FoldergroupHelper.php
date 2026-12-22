@@ -122,6 +122,7 @@ abstract class FoldergroupHelper
         $tmpl = $_params['tmpl']?? null;;
         $type = $_params['type']?? 'directories';
         $options = array();
+        $options['rootdir'] = $rootdir;
         $options['media'] = $_params['media']?? "ALL";
         $options['lightbox'] = $_params['lightbox']?? "fancybox";
         $options['fullscreen'] = $_params['fullscreen']?? "0";

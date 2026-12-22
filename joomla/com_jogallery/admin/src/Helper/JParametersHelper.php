@@ -28,7 +28,8 @@ abstract class JParametersHelper
              'thumb_small_height' => 80,
              'thumb_large_width' => 2560,
              'thumb_large_height' => 1920,
-             'thumb_quality' => 90
+             'thumb_quality' => 90,
+             'auto_thumb' => false
         );
 
     public static function get($parameter)
@@ -36,7 +37,7 @@ abstract class JParametersHelper
         $value = ComponentHelper::getParams('com_jogallery')->get($parameter);
         if ($value === null) {
             if (array_key_exists($parameter, self::$default_parameters)) {
-                $value = self::$_default_parameters[$parameter];
+                $value = self::$default_parameters[$parameter];
             } else {
                 Log::add("Error parameter $parameter does not exist !!!", Log::ERROR, 'jerror');
                 $value = false;

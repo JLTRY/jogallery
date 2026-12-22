@@ -15,10 +15,10 @@ function imagesviewer($, id, values)
             if (i < this._values.length) {
                 var content = "";
                 var tvalue = this._values[i];
-                var sid = tvalue['filename'];
                 var urlfilename = tvalue['urlfilename'];
                 var urlshortfilename = tvalue['urlshortfilename'];
                 var basename = tvalue['basename'];
+                var sid = options['auto_thumb'] ? basename : tvalue['filename'];
                 var moddate = tvalue['moddate'];
                 var extension = basename.split(".").at(-1);
                 var datapage = "";

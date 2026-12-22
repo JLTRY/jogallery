@@ -6,12 +6,13 @@ function decode_utf8(s) {
   return decodeURIComponent(escape(s));
 }
 
-function thumbretriever($, id, urlroot) {
+function thumbretriever($, id, urlroot, directory) {
 	this._sid = "jogalleryselect" + id;
 	this._simgid = "jimages" + id;
 	this._id = id;
 	this._isstarted = false;
 	this._urlroot = urlroot;
+	this._directory = directory;
 	this._forced = false;
 	this._keep = false;
 	this._listimages = [];
@@ -47,8 +48,8 @@ function thumbretriever($, id, urlroot) {
 		if (index < this._listimages.length) {
 			var imgname = this._listimages[index];
 			this._index = index;
-			url = this._urlroot + "/administrator/index.php?option=com_jogallery&view=jogallery&tmpl=component&XDEBUG_SESSION_START=test&layout=thumb&directory64="
-					 + this._directory +"&image64=" + btoa(encode_utf8(imgname)) +"&force=" + Number(this._forced);
+			url = this._urlroot + "/administrator/index.php?option=com_jogallery&view=jogallery&tmpl=component&layout=thumb&directory64="
+					 + encodeURIComponent(this._directory) +"&image64=" + btoa(encode_utf8(imgname)) +"&force=" + Number(this._forced);
 			$.map(params, function(value, key) {
 					url += "&" + key + "=" + value;
 				}
@@ -58,16 +59,18 @@ function thumbretriever($, id, urlroot) {
 				url: url,
 				type: "POST",
 				dataType: "json",
-				async: 'false',
 				context: this,
 				success: function(tvalue) {
 					var index = (this._index) + 1;
 					var txt = index.toString().padStart(4, ' ') + "/" + this._listimages.length + " " + decode_utf8(atob(this._directory)) + " " + tvalue[0] + "=>" + tvalue[1] + ":" + tvalue[2][0] + "<br/>";
 					$("#jogallerylog"+this._id).html(txt);
-					var imge = $("img[id='"+ imgname + "']");
+					var imge = $(document.getElementById(imgname));
 					imge.attr('src', imge.attr('src')+"?timestamp=" + new Date().getTime());
-					this._tabselectimages.check(tvalue[0], false);
+					if (this._tabselectimages) {
+						this._tabselectimages.check(tvalue[0], false);
+					}
 					this._timeOut = (tvalue[1] =="ERR")?5: 500;
+						setTimeout($.proxy(this.getthumb, this), this._timeOut, index+1, params);
 				},
 				error: function(xhr, status, text) {
 					var response = xhr.responseText;
@@ -78,9 +81,9 @@ function thumbretriever($, id, urlroot) {
 						// This would mean an invalid response from the server - maybe the site went down or whatever...
 					}
 					this._timeOut = 5;
+					setTimeout($.proxy(this.getthumb, this), this._timeOut, index+1, params);
 				}
 			});
-			setTimeout($.proxy(this.getthumb, this), this._timeOut, index+1, params);
 		} else {
 			$('#thumbs'+this._id).blur(); 
 		}
@@ -190,7 +193,6 @@ function thumbretriever($, id, urlroot) {
 			 $(this).data('thumbretriever').setkeep(this.checked);
 		 });
 	}
-	this.init($);
 	return this;
 }
 

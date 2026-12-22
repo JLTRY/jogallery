@@ -62,7 +62,7 @@ JOGalleryHelper::loadLibrary(array("inline" =>
                                     $(document).ready(function() {
                                         new thumbretriever($,"'. $id . '", ' .
                                                        '"' . $urlroot . '"' .
-                                    ')})})(jQuery);',
+                                    ').init($)})})(jQuery);',
                                       ['position' => 'after'],
                                       [],
                                       ['com_jogallery.jthumbs'])));

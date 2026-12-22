@@ -364,22 +364,60 @@ class JOGalleryHelper
     public static function outputfancybox($id, $directory, $listfiles, &$content, $options)
     {
         $sid = "jogallery" . $id;
+        $autoThumb = (bool) JParametersHelper::get('auto_thumb');
+        $missingThumbs = array();
+        if ($autoThumb) {
+            $galleryDirectory = self::joinPaths(
+                JPATH_SITE,
+                $options['rootdir'] ?? JParametersHelper::getrootdir(),
+                $directory
+            );
+            foreach ($listfiles as $file) {
+                if (!empty($file['video'])) {
+                    continue;
+                }
+                $basename = basename($file['basename']);
+                if (
+                    !file_exists(JThumbsHelper::getthumb($galleryDirectory, 'small', $basename)) ||
+                    !file_exists(JThumbsHelper::getthumb($galleryDirectory, 'large', $basename))
+                ) {
+                    $missingThumbs[] = $basename;
+                }
+            }
+            $options['auto_thumb'] = true;
+        }
         $content .= LayoutHelper::render(
             'jogallery',
             array('id' => $id),
             JPATH_ADMINISTRATOR . '/components/com_jogallery/layouts'
         );
         JOGalleryHelper::loadLibrary(array("jimages" => true, "fancybox" => true));
+        $inlineDependencies = array('com_jogallery.jimages');
+        if (count($missingThumbs)) {
+            JOGalleryHelper::loadLibrary(array("jthumbs" => true));
+            $inlineDependencies[] = 'com_jogallery.jthumbs';
+        }
+        $autoThumbScript = '';
+        if (count($missingThumbs)) {
+            $autoThumbScript = 'var missingThumbs = new thumbretriever($, ' .
+                json_encode((string) $id) . ', ' .
+                json_encode(Uri::root(true)) . ', ' .
+                json_encode(base64_encode(utf8_encode($directory))) . ');
+                missingThumbs.onchange($, ' .
+                json_encode($missingThumbs, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) . ');
+                missingThumbs.startthumbs({"small_width": 0, "large_width": 0});';
+        }
         JOGalleryHelper::loadLibrary(array("inline" => 
                                                array('(function($) {
                                                         $(document).ready(function() {
                                                               jimages_getimages($, "' .
                                                                   $sid . '", ' . json_encode($listfiles) .' ,' . json_encode($options).');
+                                                              ' . $autoThumbScript . '
                                                               initfancybox($,' . json_encode($options) .' );
                                                           })})(jQuery);',
                                                     ['position' => 'after'],
                                                     [],
-                                                    ['com_jogallery.jimages'])));
+                                                    $inlineDependencies)));
     }
 
     public static function outputphotoswipe($id, $directory, $listfiles, &$content, $options)
@@ -501,6 +539,7 @@ class JOGalleryHelper
         $title = (bool)$_params['title']?? false;
         $id = $_params['id']?? rand(1, 1024);
         $options = array();
+        $options['rootdir'] = $rootdir;
         $options['media'] = $_params['media']?? "IMAGES";
         $options['lightbox'] = $_params['lightbox']?? "fancybox";
         $options['fullscreen'] = $_params['fullscreen']?? false;
