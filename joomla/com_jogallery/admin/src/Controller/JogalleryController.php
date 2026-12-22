@@ -97,10 +97,7 @@ class JOGalleryController extends FormController
         $post_data = $input->getVar('images', array());
         $keep = $input->getVar('keep', 1);
         $errors = array();
-        Log::add("delete" . utf8_decode(base64_decode($directory64)), Log::WARNING, 'com_jogallery');
-        Log::add("delete" . print_r($post_data, true), Log::WARNING, 'com_jogallery');
         $ret = JOGalleryHelper::deleteimages(utf8_decode(base64_decode($directory64)), $post_data, $keep, $errors);
-        Log::add("delete=>:" . print_r($ret, true), Log::WARNING, 'com_jogallery');
         JOGalleryHelper::jsonAnswer($errors);
     }
 
