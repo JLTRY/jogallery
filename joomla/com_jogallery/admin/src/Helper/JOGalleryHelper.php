@@ -363,20 +363,23 @@ class JOGalleryHelper
 
     public static function outputfancybox($id, $directory, $listfiles, &$content, $options)
     {
-        $sid = "jogallery" . $id;
         $content .= LayoutHelper::render(
-            'jogallery',
-            array('id' => $id),
+            'fancybox',
+            array('id' => $id, 'listfiles' => $listfiles, 'options' => $options),
             JPATH_ADMINISTRATOR . '/components/com_jogallery/layouts'
         );
         JOGalleryHelper::loadLibrary(array("jimages" => true, "fancybox" => true));
-        JOGalleryHelper::loadLibrary(array("inline" => 
+        $jsonOptions = json_encode($options, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP);
+        JOGalleryHelper::loadLibrary(array("inline" =>
                                                array('(function($) {
                                                         $(document).ready(function() {
-                                                              jimages_getimages($, "' .
-                                                                  $sid . '", ' . json_encode($listfiles) .' ,' . json_encode($options).');
-                                                              initfancybox($,' . json_encode($options) .' );
-                                                          })})(jQuery);',
+                                                            var options = ' . $jsonOptions . ';
+                                                            initfancybox($, options);
+                                                            if (options["fullscreen"] ?? false) {
+                                                                forcefullscreen($);
+                                                            }
+                                                        });
+                                                    })(jQuery);',
                                                     ['position' => 'after'],
                                                     [],
                                                     ['com_jogallery.jimages'])));
