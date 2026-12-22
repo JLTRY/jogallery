@@ -45,7 +45,7 @@ class JGallery {
 		$dir = $options['dir'];
 		$output = '<div id="jgallery1" class="form-group" style="height:auto;margin-left:10px" ></div>';
 		$article->addModules(["ext.jgallery.jgallery", "jquery"]);
-		$script = '<script type="text/javascript" src="http://www.jltryoen.fr/joomla_5.0/media/com_jgallery/js/jimages.js"></script>';
+		$script = '<script type="text/javascript" src="http://www.jltryoen.fr/joomla_6.0/media/com_jgallery/js/jimages.js"></script>';
 		$article->addHeadItem($script);
 		$script = '<script type="text/javascript" src="vendor/components/jquery/jquery.min.js"></script>';
 		$article->addHeadItem($script);
