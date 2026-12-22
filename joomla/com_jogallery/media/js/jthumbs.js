@@ -2,10 +2,6 @@ function encode_utf8(s) {
   return unescape(encodeURIComponent(s));
 }
 
-function decode_utf8(s) {
-  return decodeURIComponent(escape(s));
-}
-
 function thumbretriever($, id, urlroot, directory) {
 	this._sid = "jogalleryselect" + id;
 	this._simgid = "jimages" + id;
@@ -62,8 +58,6 @@ function thumbretriever($, id, urlroot, directory) {
 				context: this,
 				success: function(tvalue) {
 					var index = (this._index) + 1;
-					var txt = index.toString().padStart(4, ' ') + "/" + this._listimages.length + " " + decode_utf8(atob(this._directory)) + " " + tvalue[0] + "=>" + tvalue[1] + ":" + tvalue[2][0] + "<br/>";
-					$("#jogallerylog"+this._id).html(txt);
 					var imge = $(document.getElementById(imgname));
 					imge.attr('src', imge.attr('src')+"?timestamp=" + new Date().getTime());
 					if (this._tabselectimages) {
@@ -134,11 +128,6 @@ function thumbretriever($, id, urlroot, directory) {
 			context: this,
 			success: function(tvalue) {
 				console.log("success");
-				txt = "";
-				$.each(tvalue, function(index, item) {
-					txt = item +"<br/>";
-					$("#jogallerylog"+this._id).html(txt);
-				});
 				$.each(this._listimages, 
 					$.proxy(function(index, value) {
 						var imge = $("img[id='"+ value + "']");
