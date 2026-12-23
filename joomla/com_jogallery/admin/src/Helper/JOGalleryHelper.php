@@ -411,11 +411,11 @@ class JOGalleryHelper
             $autoThumbScript = 'var missingThumbs = new thumbretriever($, ' .
                 json_encode((string) $id) . ', ' .
                 json_encode(Uri::root(true)) . ', ' .
-                json_encode($options['site']) . ', ' .
+                json_encode($options['site'] ?? Factory::getApplication()->isClient('site')) . ', ' .
                 json_encode(base64_encode(utf8_encode($directory))) . ');
                 missingThumbs.onchange($, ' .
                 json_encode($missingThumbs, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) . ');
-                missingThumbs.startthumbs({});';
+                missingThumbs.startthumbs({"small_width": 0, "large_width": 0});';
         }
         JOGalleryHelper::loadLibrary(array("inline" => 
                                                array('(function($) {
@@ -452,6 +452,7 @@ class JOGalleryHelper
             $autoThumbScript = 'var missingThumbs = new thumbretriever($, ' .
                 json_encode((string) $id) . ', ' .
                 json_encode(Uri::root(true)) . ', ' .
+                json_encode($options['site'] ?? Factory::getApplication()->isClient('site')) . ', ' .
                 json_encode(base64_encode(utf8_encode($directory))) . ');
                 missingThumbs.onchange($, ' .
                 json_encode($missingThumbs, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) . ');
