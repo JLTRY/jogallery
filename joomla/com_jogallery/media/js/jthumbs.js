@@ -2,7 +2,11 @@ function encode_utf8(s) {
   return unescape(encodeURIComponent(s));
 }
 
-function thumbretriever($, id, urlroot, directory) {
+function decode_utf8(s) {
+  return decodeURIComponent(escape(s));
+}
+
+function thumbretriever($, id, urlroot, site, directory) {
 	this._sid = "jogalleryselect" + id;
 	this._simgid = "jimages" + id;
 	this._id = id;
@@ -12,7 +16,9 @@ function thumbretriever($, id, urlroot, directory) {
 	this._forced = false;
 	this._keep = false;
 	this._listimages = [];
-
+	this._site = site;
+	this._log = (site)?false :true;
+	console.log("new thumbretriver:" + this._site);
 	this.updateimages = function($, value) {
 		var url = this._urlroot + "/administrator/index.php?option=com_jogallery&view=jogallery&tmpl=component&layout=json&directory64="
 				 + value;
@@ -44,13 +50,13 @@ function thumbretriever($, id, urlroot, directory) {
 		if (index < this._listimages.length) {
 			var imgname = this._listimages[index];
 			this._index = index;
-			url = this._urlroot + "/administrator/index.php?option=com_jogallery&view=jogallery&tmpl=component&layout=thumb&directory64="
+			url = this._urlroot + ((this._site)?"" :"/administrator") + "/index.php?option=com_jogallery&view=jogallery&tmpl=component&layout=thumb&directory64="
 					 + encodeURIComponent(this._directory) +"&image64=" + btoa(encode_utf8(imgname)) +"&force=" + Number(this._forced);
 			$.map(params, function(value, key) {
 					url += "&" + key + "=" + value;
 				}
 			);
-			console.log("thumbretriever" + url);
+			console.log("thumbretriever:" + url);
 			$.ajax({
 				url: url,
 				type: "POST",
@@ -59,12 +65,17 @@ function thumbretriever($, id, urlroot, directory) {
 				success: function(tvalue) {
 					var index = (this._index) + 1;
 					var imge = $(document.getElementById(imgname));
+					var txt = index.toString().padStart(4, ' ') + "/" + this._listimages.length + " " + decode_utf8(atob(this._directory)) + " " + tvalue[0] + "=>" + tvalue[1] + ":" + tvalue[2][0] + "<br/>";
+					if (this._log ){
+						console.log("thumbretriever log:" + txt);
+						$("#jogallerylog"+this._id).html(txt);
+					}
 					imge.attr('src', imge.attr('src')+"?timestamp=" + new Date().getTime());
 					if (this._tabselectimages) {
 						this._tabselectimages.check(tvalue[0], false);
 					}
-					this._timeOut = (tvalue[1] =="ERR")?5: 500;
-						setTimeout($.proxy(this.getthumb, this), this._timeOut, index+1, params);
+					this._timeOut = (tvalue[1] =="ERR")?5: 100;
+					setTimeout($.proxy(this.getthumb, this), this._timeOut, this._index+1, params);
 				},
 				error: function(xhr, status, text) {
 					var response = xhr.responseText;
@@ -93,6 +104,8 @@ function thumbretriever($, id, urlroot, directory) {
 		this._keep = keep;
 	};
 	this.onchange = function($, listvalues) {
+		console.log("onchange");
+		console.log(listvalues);
 		this._listimages = listvalues;
 	}
 	this.isstarted = function() {

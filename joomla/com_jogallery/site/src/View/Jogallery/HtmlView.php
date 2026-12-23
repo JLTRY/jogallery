@@ -79,6 +79,8 @@ class HtmlView extends BaseHtmlView
                 $this->directory = utf8_decode(base64_decode($this->directory64));
             }
         }
+        $this->getparam('small_width', 'small_width');
+        $this->getparam('large_width', 'large_width');
         if ($this->item && !$this->directory) {
             $this->directory = $this->item->directory;
         }

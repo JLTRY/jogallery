@@ -402,10 +402,11 @@ class JOGalleryHelper
             $autoThumbScript = 'var missingThumbs = new thumbretriever($, ' .
                 json_encode((string) $id) . ', ' .
                 json_encode(Uri::root(true)) . ', ' .
+                json_encode($options['site']) . ', ' .
                 json_encode(base64_encode(utf8_encode($directory))) . ');
                 missingThumbs.onchange($, ' .
                 json_encode($missingThumbs, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) . ');
-                missingThumbs.startthumbs({"small_width": 0, "large_width": 0});';
+                missingThumbs.startthumbs({});';
         }
         JOGalleryHelper::loadLibrary(array("inline" => 
                                                array('(function($) {
@@ -544,6 +545,8 @@ class JOGalleryHelper
         $options['lightbox'] = $_params['lightbox']?? "fancybox";
         $options['fullscreen'] = $_params['fullscreen']?? false;
         $options['page'] = $_params['page']?? -1;
+        $options['site'] = Factory::getApplication()->isClient('site');
+        $options['directory'] = $directory;
         $type = $_params['type']?? 'directories';
         $document = Factory::getDocument();
         if (array_key_exists('img', $_params)) {

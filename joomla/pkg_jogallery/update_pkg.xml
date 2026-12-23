@@ -6,10 +6,10 @@
 		<element>pkg_jogallery</element>
 		<type>package</type>
 		<client>site</client>
-		<version>3.0.9</version>
+		<version>3.0.9.1.1</version>
 		<infourl title="JO's Gallery">https://github.com/JLTRY/jogallery/</infourl>
 		<downloads>
-			<downloadurl type="full" format="zip">https://github.com/JLTRY/jogallery/releases/download/v3.0.9/pkg_jogallery-3.0.9.zip</downloadurl>
+			<downloadurl type="full" format="zip">https://github.com/JLTRY/jogallery/releases/download/v3.0.9.1/pkg_jogallery-3.0.9.1.zip</downloadurl>
 		</downloads>
 		<tags>
 			<tag>Stable</tag>
@@ -18,8 +18,8 @@
 		<maintainerurl>https://github.com/JLTRY/jogallery</maintainerurl>
 		<php_minimum>8.0</php_minimum>
 		<targetplatform name="joomla" version="(4\.[01234]|5\.[01234]|6\.[01])"/>
-		<sha256>997EA6D28F6C680570489CBB8A555D34ECB0E41904C6EA6D2AFCD6A2F96B6EA8</sha256>
-		<sha384>3EF4F1AFCB09C0011600428CB42AC021959EFCFE91D0E0085B7E18EC5332B3FF9F66F243590CC3A6982FBFA9EF257200</sha384>
-		<sha512>58EA521E830C1BB761138D86E6B45BB1BAFC5AA9F57F46460752773F8D9D6C2318FAE954C399B8D27C65671724F7CDD61E05D6FE3CE53F7B969D3EE375EA22F8</sha512>
+		<sha256>A9A4811A5A518E175BA756BF6083E1917BED9ACAC3D9D302C5603816911F03FF</sha256>
+		<sha384>1EA1697F7D8B68B09DE1DBDE455FFEA6C67F298A7CCF889BDBDB8470E7E24B01C6EBD0D86A6755DF17E46AF594891303</sha384>
+		<sha512>33EF812EC8EA712C1C91C35BC5C61E44B6CBB191531286286020F7F636F071DE2E5BC320D803D636B874E9AFD3175FDF64E7263288602A1859380C87DE16A9F3</sha512>
 	</update>
 </updates>

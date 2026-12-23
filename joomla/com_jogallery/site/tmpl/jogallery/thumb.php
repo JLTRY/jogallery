@@ -1,24 +1,27 @@
 <?php
-
 /**
- * @package     Joomla.Site
+ * @package     Joomla.site
  * @subpackage  com_jogallery
  *
- * @copyright   Copyright (C) 2015 - 2025 JLTRYOEN. All rights reserved.
+ * @copyright   Copyright (C) 2015 - 2026 JL TRYOEN. All rights reserved.
  * @license     GNU General Public License version 2 or later; see LICENSE.txt
  */
 
-// No direct access to this file
 // phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
 // phpcs:enable PSR1.Files.SideEffects
 
-JLoader::import('components.com_jogallery.helpers.jogallery', JPATH_ADMINISTRATOR);
-JLoader::import('components.com_jogallery.helpers.jthumbs', JPATH_ADMINISTRATOR);
+use JLTRY\Component\JOGallery\Administrator\Helper\JThumbsHelper;
+use JLTRY\Component\JOGallery\Administrator\Helper\JOGalleryHelper;
+
+
 $data = JThumbsHelper::generatethumbimage(
     JOGalleryHelper::joinPaths($this->rootdir),
     JOGalleryHelper::joinPaths($this->directory),
     $this->image,
-    false
+    $this->force,
+    $this->small_width,
+    $this->large_width
 );
 JOGalleryHelper::jsonAnswer($data);
+
