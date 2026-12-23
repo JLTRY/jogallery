@@ -415,7 +415,7 @@ class JOGalleryHelper
                 json_encode(base64_encode(utf8_encode($directory))) . ');
                 missingThumbs.onchange($, ' .
                 json_encode($missingThumbs, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) . ');
-                missingThumbs.startthumbs({"small_width": 0, "large_width": 0});';
+                missingThumbs.startthumbs({});';
         }
         JOGalleryHelper::loadLibrary(array("inline" => 
                                                array('(function($) {
@@ -456,7 +456,7 @@ class JOGalleryHelper
                 json_encode(base64_encode(utf8_encode($directory))) . ');
                 missingThumbs.onchange($, ' .
                 json_encode($missingThumbs, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) . ');
-                missingThumbs.startthumbs({"small_width": 0, "large_width": 0});';
+                missingThumbs.startthumbs({});';
         }
         JOGalleryHelper::loadLibrary(array("inline" => array('import {init_psw,psw_images_getimages} from "' .
                                                                 Uri::root() .
