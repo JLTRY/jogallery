@@ -361,29 +361,38 @@ class JOGalleryHelper
     }
 
 
+    private static function getMissingThumbs($directory, $listfiles, $options)
+    {
+        if (!(bool) JParametersHelper::get('auto_thumb')) {
+            return array();
+        }
+        $galleryDirectory = self::joinPaths(
+            JPATH_SITE,
+            $options['rootdir'] ?? JParametersHelper::getrootdir(),
+            $directory
+        );
+        $missingThumbs = array();
+        foreach ($listfiles as $file) {
+            if (!empty($file['video'])) {
+                continue;
+            }
+            $basename = basename($file['basename']);
+            if (
+                !file_exists(JThumbsHelper::getthumb($galleryDirectory, 'small', $basename)) ||
+                !file_exists(JThumbsHelper::getthumb($galleryDirectory, 'large', $basename))
+            ) {
+                $missingThumbs[] = $basename;
+            }
+        }
+        return array_values(array_unique($missingThumbs));
+    }
+
     public static function outputfancybox($id, $directory, $listfiles, &$content, $options)
     {
         $sid = "jogallery" . $id;
         $autoThumb = (bool) JParametersHelper::get('auto_thumb');
-        $missingThumbs = array();
+        $missingThumbs = self::getMissingThumbs($directory, $listfiles, $options);
         if ($autoThumb) {
-            $galleryDirectory = self::joinPaths(
-                JPATH_SITE,
-                $options['rootdir'] ?? JParametersHelper::getrootdir(),
-                $directory
-            );
-            foreach ($listfiles as $file) {
-                if (!empty($file['video'])) {
-                    continue;
-                }
-                $basename = basename($file['basename']);
-                if (
-                    !file_exists(JThumbsHelper::getthumb($galleryDirectory, 'small', $basename)) ||
-                    !file_exists(JThumbsHelper::getthumb($galleryDirectory, 'large', $basename))
-                ) {
-                    $missingThumbs[] = $basename;
-                }
-            }
             $options['auto_thumb'] = true;
         }
         $content .= LayoutHelper::render(
@@ -424,12 +433,30 @@ class JOGalleryHelper
     public static function outputphotoswipe($id, $directory, $listfiles, &$content, $options)
     {
         $sid = "jogallery" . $id;
+        $autoThumb = (bool) JParametersHelper::get('auto_thumb');
+        $missingThumbs = self::getMissingThumbs($directory, $listfiles, $options);
+        if ($autoThumb) {
+            $options['auto_thumb'] = true;
+        }
         $content .= LayoutHelper::render(
             'jogallery',
             array('id' => $id),
             JPATH_ADMINISTRATOR . '/components/com_jogallery/layouts'
         );
         JOGalleryHelper::loadLibrary(array("psw_images" => true, "photoswipe" => true));
+        $moduleDependencies = array("photoswipe");
+        $autoThumbScript = '';
+        if (count($missingThumbs)) {
+            JOGalleryHelper::loadLibrary(array("jthumbs" => true));
+            $moduleDependencies[] = 'com_jogallery.jthumbs';
+            $autoThumbScript = 'var missingThumbs = new thumbretriever($, ' .
+                json_encode((string) $id) . ', ' .
+                json_encode(Uri::root(true)) . ', ' .
+                json_encode(base64_encode(utf8_encode($directory))) . ');
+                missingThumbs.onchange($, ' .
+                json_encode($missingThumbs, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) . ');
+                missingThumbs.startthumbs({"small_width": 0, "large_width": 0});';
+        }
         JOGalleryHelper::loadLibrary(array("inline" => array('import {init_psw,psw_images_getimages} from "' .
                                                                 Uri::root() .
                                                                 '/media/com_jogallery/js/psw_images.js";
@@ -437,11 +464,12 @@ class JOGalleryHelper
                                                                   $(document).ready(function() {
                                                                   psw_images_getimages($, "' . $sid .
                                                                       '", ' . json_encode($listfiles) . ' ,' . json_encode($options).');
+                                                                  ' . $autoThumbScript . '
                                                                   init_psw($, "' . $sid . '");
                                                             })})(jQuery);',
                                                             ['position' => 'after'],
                                                             ['type' => 'module'],
-                                                            ["photoswipe"],
+                                                            $moduleDependencies,
                                                             )));
     }
 

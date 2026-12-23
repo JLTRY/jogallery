@@ -12,7 +12,7 @@ function psw_imagesviewer($, id, values)
     this._start = 0;
     this._vidextensions = ["mp4", "m2ts", "mov", "MOV"];
 
-    this.show = function ($, start, modulo) {
+    this.show = function ($, start, modulo, options = []) {
         var divid = $('#' + this._id);
 
         divid.html("");
@@ -20,10 +20,10 @@ function psw_imagesviewer($, id, values)
             var content = "";
             if (i < this._values.length) {
                 var tvalue = this._values[i];
-                var sid = tvalue['filename'];
                 var urlfilename = tvalue['urlfilename'];
                 var urlshortfilename = tvalue['urlshortfilename'];
                 var basename = tvalue['basename'];
+                var sid = options['auto_thumb'] ? basename : tvalue['filename'];
                 var moddate = tvalue['moddate'];
                 var extension = basename.split(".").at(-1);
                 if (moddate != -1) {
@@ -39,9 +39,10 @@ function psw_imagesviewer($, id, values)
                                   '<span class="parent"><img class="image2" src="' + urlshortfilename + '" alt="" width="200"/><i class=\"fa-solid fa-video image1\"></i></span>' +
                                  '</a>'
                 } else {
+                    var imageId = options['auto_thumb'] ? ' id="' + sid + '"' : '';
                     content += '<a href="' +  urlfilename + '" data-pswp-src="' +  urlfilename +
                                 '" data-pswp-width="' + tvalue['width'] + '" data-pswp-height="' + tvalue['height'] + '" target="_blank">' +
-                                '<img src="' +  urlshortfilename + '" alt="' + tvalue['comment'] + '" />' +
+                                '<img' + imageId + ' src="' +  urlshortfilename + '" alt="' + tvalue['comment'] + '" />' +
                                 '</a>';
                 }
                 divid.append(content);
@@ -67,10 +68,10 @@ function psw_force_fullscreen($) {
 	});
 }
 
-function psw_images_getimages($, id, listfiles, options)
+function psw_images_getimages($, id, listfiles, options = [])
 {
     var thmb = new psw_imagesviewer($, id, listfiles);
-    thmb.show($, 0, 1500);
+    thmb.show($, 0, 1500, options);
 	if (options['fullscreen']?? false) {
 	  psw_force_fullscreen($);
 	}
